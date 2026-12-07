@@ -2570,6 +2570,7 @@ typedef enum FAILURE_UNIT
    FAILURE_UNIT_SYSTEM_MAVLINK_SIGNAL=105, /*  | */
    FAILURE_UNIT_SYSTEM_ESC=106, /* Interrupts the telemetry reported by the ESC. | */
    FAILURE_UNIT_SYSTEM_TRAFFIC_AVOIDANCE=107, /* Traffic avoidance system like ADS-B or FLARM. | */
+   FAILURE_UNIT_SYSTEM_WINCH=108, /* Winch, e.g. as controlled by MAV_CMD_DO_WINCH and reported in WINCH_STATUS. | */
    FAILURE_UNIT_DATALINK_LTE=150, /* Data link over a cellular (LTE) connection. | */
    FAILURE_UNIT_DATALINK_WIFI=151, /* Data link over a Wi-Fi connection. | */
    FAILURE_UNIT_DATALINK_TELEM_RADIO=152, /* Data link over a telemetry radio, e.g. a SiK radio. | */
