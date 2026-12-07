@@ -721,10 +721,11 @@ static void mavlink_test_estimator_sensor_fusion_status(uint8_t system_id, uint8
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_estimator_sensor_fusion_status_t packet_in = {
-        { 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0 },{ 113, 114, 115, 116, 117, 118, 119, 120, 121 },{ 204, 205, 206, 207, 208, 209, 210, 211, 212 }
+        { 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0 },113,{ 180, 181, 182, 183, 184, 185, 186, 187, 188 },{ 15, 16, 17, 18, 19, 20, 21, 22, 23 }
     };
     mavlink_estimator_sensor_fusion_status_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
+        packet1.estimator_instance = packet_in.estimator_instance;
         
         mav_array_memcpy(packet1.test_ratio, packet_in.test_ratio, sizeof(float)*9);
         mav_array_memcpy(packet1.intended, packet_in.intended, sizeof(uint8_t)*9);
@@ -742,12 +743,12 @@ static void mavlink_test_estimator_sensor_fusion_status(uint8_t system_id, uint8
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_estimator_sensor_fusion_status_pack(system_id, component_id, &msg , packet1.intended , packet1.active , packet1.test_ratio );
+    mavlink_msg_estimator_sensor_fusion_status_pack(system_id, component_id, &msg , packet1.estimator_instance , packet1.intended , packet1.active , packet1.test_ratio );
     mavlink_msg_estimator_sensor_fusion_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_estimator_sensor_fusion_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.intended , packet1.active , packet1.test_ratio );
+    mavlink_msg_estimator_sensor_fusion_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.estimator_instance , packet1.intended , packet1.active , packet1.test_ratio );
     mavlink_msg_estimator_sensor_fusion_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -760,7 +761,7 @@ static void mavlink_test_estimator_sensor_fusion_status(uint8_t system_id, uint8
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_estimator_sensor_fusion_status_send(MAVLINK_COMM_1 , packet1.intended , packet1.active , packet1.test_ratio );
+    mavlink_msg_estimator_sensor_fusion_status_send(MAVLINK_COMM_1 , packet1.estimator_instance , packet1.intended , packet1.active , packet1.test_ratio );
     mavlink_msg_estimator_sensor_fusion_status_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
