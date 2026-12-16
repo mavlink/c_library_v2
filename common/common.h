@@ -3030,7 +3030,6 @@ typedef enum FOLLOW_TARGET_CAP_FLAGS
 #include "./mavlink_msg_raw_pressure.h"
 #include "./mavlink_msg_scaled_pressure.h"
 #include "./mavlink_msg_attitude.h"
-#include "./mavlink_msg_attitude_quaternion.h"
 #include "./mavlink_msg_local_position_ned.h"
 #include "./mavlink_msg_rc_channels_scaled.h"
 #include "./mavlink_msg_rc_channels_raw.h"
