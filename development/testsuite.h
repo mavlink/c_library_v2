@@ -374,12 +374,12 @@ static void mavlink_test_target_absolute(uint8_t system_id, uint8_t component_id
     };
     mavlink_target_absolute_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
-        packet1.timestamp = packet_in.timestamp;
+        packet1.time_usec = packet_in.time_usec;
         packet1.lat = packet_in.lat;
         packet1.lon = packet_in.lon;
         packet1.alt = packet_in.alt;
         packet1.id = packet_in.id;
-        packet1.sensor_capabilities = packet_in.sensor_capabilities;
+        packet1.frame = packet_in.frame;
         
         mav_array_memcpy(packet1.vel, packet_in.vel, sizeof(float)*3);
         mav_array_memcpy(packet1.acc, packet_in.acc, sizeof(float)*3);
@@ -401,12 +401,12 @@ static void mavlink_test_target_absolute(uint8_t system_id, uint8_t component_id
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_absolute_pack(system_id, component_id, &msg , packet1.timestamp , packet1.id , packet1.sensor_capabilities , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
+    mavlink_msg_target_absolute_pack(system_id, component_id, &msg , packet1.time_usec , packet1.id , packet1.frame , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
     mavlink_msg_target_absolute_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_absolute_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.timestamp , packet1.id , packet1.sensor_capabilities , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
+    mavlink_msg_target_absolute_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_usec , packet1.id , packet1.frame , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
     mavlink_msg_target_absolute_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -419,7 +419,7 @@ static void mavlink_test_target_absolute(uint8_t system_id, uint8_t component_id
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_absolute_send(MAVLINK_COMM_1 , packet1.timestamp , packet1.id , packet1.sensor_capabilities , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
+    mavlink_msg_target_absolute_send(MAVLINK_COMM_1 , packet1.time_usec , packet1.id , packet1.frame , packet1.lat , packet1.lon , packet1.alt , packet1.vel , packet1.acc , packet1.q_target , packet1.rates , packet1.position_std , packet1.vel_std , packet1.acc_std );
     mavlink_msg_target_absolute_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -443,11 +443,11 @@ static void mavlink_test_target_relative(uint8_t system_id, uint8_t component_id
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_target_relative_t packet_in = {
-        93372036854775807ULL,73.0,101.0,129.0,{ 157.0, 158.0, 159.0 },241.0,{ 269.0, 270.0, 271.0, 272.0 },{ 381.0, 382.0, 383.0, 384.0 },209,20,87
+        93372036854775807ULL,73.0,101.0,129.0,{ 157.0, 158.0, 159.0 },{ 241.0, 242.0, 243.0 },{ 325.0, 326.0, 327.0 },409.0,{ 437.0, 438.0, 439.0, 440.0 },{ 549.0, 550.0, 551.0, 552.0 },25,92,159
     };
     mavlink_target_relative_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
-        packet1.timestamp = packet_in.timestamp;
+        packet1.time_usec = packet_in.time_usec;
         packet1.x = packet_in.x;
         packet1.y = packet_in.y;
         packet1.z = packet_in.z;
@@ -456,7 +456,9 @@ static void mavlink_test_target_relative(uint8_t system_id, uint8_t component_id
         packet1.frame = packet_in.frame;
         packet1.type = packet_in.type;
         
-        mav_array_memcpy(packet1.pos_std, packet_in.pos_std, sizeof(float)*3);
+        mav_array_memcpy(packet1.position_std, packet_in.position_std, sizeof(float)*3);
+        mav_array_memcpy(packet1.vel, packet_in.vel, sizeof(float)*3);
+        mav_array_memcpy(packet1.vel_std, packet_in.vel_std, sizeof(float)*3);
         mav_array_memcpy(packet1.q_target, packet_in.q_target, sizeof(float)*4);
         mav_array_memcpy(packet1.q_sensor, packet_in.q_sensor, sizeof(float)*4);
         
@@ -472,12 +474,12 @@ static void mavlink_test_target_relative(uint8_t system_id, uint8_t component_id
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_relative_pack(system_id, component_id, &msg , packet1.timestamp , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.pos_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
+    mavlink_msg_target_relative_pack(system_id, component_id, &msg , packet1.time_usec , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.position_std , packet1.vel , packet1.vel_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
     mavlink_msg_target_relative_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_relative_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.timestamp , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.pos_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
+    mavlink_msg_target_relative_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_usec , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.position_std , packet1.vel , packet1.vel_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
     mavlink_msg_target_relative_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -490,7 +492,7 @@ static void mavlink_test_target_relative(uint8_t system_id, uint8_t component_id
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_target_relative_send(MAVLINK_COMM_1 , packet1.timestamp , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.pos_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
+    mavlink_msg_target_relative_send(MAVLINK_COMM_1 , packet1.time_usec , packet1.id , packet1.frame , packet1.x , packet1.y , packet1.z , packet1.position_std , packet1.vel , packet1.vel_std , packet1.yaw_std , packet1.q_target , packet1.q_sensor , packet1.type );
     mavlink_msg_target_relative_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 

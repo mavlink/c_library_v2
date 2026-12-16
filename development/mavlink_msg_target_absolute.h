@@ -7,19 +7,19 @@
 
 
 typedef struct __mavlink_target_absolute_t {
- uint64_t timestamp; /*< [us] Timestamp (UNIX epoch time).*/
- int32_t lat; /*< [degE7] Target's latitude (WGS84)*/
- int32_t lon; /*< [degE7] Target's longitude (WGS84)*/
- float alt; /*< [m] Target's altitude (AMSL)*/
- float vel[3]; /*< [m/s] Target's velocity in its body frame*/
- float acc[3]; /*< [m/s/s] Linear target's acceleration in its body frame*/
- float q_target[4]; /*<  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.*/
- float rates[3]; /*< [rad/s] Target's roll, pitch and yaw rates*/
- float position_std[2]; /*< [m] Standard deviation of horizontal (eph) and vertical (epv) position errors*/
- float vel_std[3]; /*< [m/s] Standard deviation of the target's velocity in its body frame*/
- float acc_std[3]; /*< [m/s/s] Standard deviation of the target's acceleration in its body frame*/
- uint8_t id; /*<  The ID of the target if multiple targets are present*/
- uint8_t sensor_capabilities; /*<  Bitmap to indicate the sensor's reporting capabilities*/
+ uint64_t time_usec; /*< [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.*/
+ int32_t lat; /*< [degE7] Target's latitude (WGS84). INT32_MAX if unknown.*/
+ int32_t lon; /*< [degE7] Target's longitude (WGS84). INT32_MAX if unknown.*/
+ float alt; /*< [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.*/
+ float vel[3]; /*< [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.*/
+ float acc[3]; /*< [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.*/
+ float q_target[4]; /*<  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.*/
+ float rates[3]; /*< [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.*/
+ float position_std[2]; /*< [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.*/
+ float vel_std[3]; /*< [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.*/
+ float acc_std[3]; /*< [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.*/
+ uint8_t id; /*<  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.*/
+ uint8_t frame; /*<  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).*/
 } mavlink_target_absolute_t;
 
 #define MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN 106
@@ -27,8 +27,8 @@ typedef struct __mavlink_target_absolute_t {
 #define MAVLINK_MSG_ID_510_LEN 106
 #define MAVLINK_MSG_ID_510_MIN_LEN 106
 
-#define MAVLINK_MSG_ID_TARGET_ABSOLUTE_CRC 245
-#define MAVLINK_MSG_ID_510_CRC 245
+#define MAVLINK_MSG_ID_TARGET_ABSOLUTE_CRC 54
+#define MAVLINK_MSG_ID_510_CRC 54
 
 #define MAVLINK_MSG_TARGET_ABSOLUTE_FIELD_VEL_LEN 3
 #define MAVLINK_MSG_TARGET_ABSOLUTE_FIELD_ACC_LEN 3
@@ -43,9 +43,9 @@ typedef struct __mavlink_target_absolute_t {
     510, \
     "TARGET_ABSOLUTE", \
     13, \
-    {  { "timestamp", NULL, MAVLINK_TYPE_UINT64_T, 0, 0, offsetof(mavlink_target_absolute_t, timestamp) }, \
+    {  { "time_usec", NULL, MAVLINK_TYPE_UINT64_T, 0, 0, offsetof(mavlink_target_absolute_t, time_usec) }, \
          { "id", NULL, MAVLINK_TYPE_UINT8_T, 0, 104, offsetof(mavlink_target_absolute_t, id) }, \
-         { "sensor_capabilities", NULL, MAVLINK_TYPE_UINT8_T, 0, 105, offsetof(mavlink_target_absolute_t, sensor_capabilities) }, \
+         { "frame", NULL, MAVLINK_TYPE_UINT8_T, 0, 105, offsetof(mavlink_target_absolute_t, frame) }, \
          { "lat", NULL, MAVLINK_TYPE_INT32_T, 0, 8, offsetof(mavlink_target_absolute_t, lat) }, \
          { "lon", NULL, MAVLINK_TYPE_INT32_T, 0, 12, offsetof(mavlink_target_absolute_t, lon) }, \
          { "alt", NULL, MAVLINK_TYPE_FLOAT, 0, 16, offsetof(mavlink_target_absolute_t, alt) }, \
@@ -62,9 +62,9 @@ typedef struct __mavlink_target_absolute_t {
 #define MAVLINK_MESSAGE_INFO_TARGET_ABSOLUTE { \
     "TARGET_ABSOLUTE", \
     13, \
-    {  { "timestamp", NULL, MAVLINK_TYPE_UINT64_T, 0, 0, offsetof(mavlink_target_absolute_t, timestamp) }, \
+    {  { "time_usec", NULL, MAVLINK_TYPE_UINT64_T, 0, 0, offsetof(mavlink_target_absolute_t, time_usec) }, \
          { "id", NULL, MAVLINK_TYPE_UINT8_T, 0, 104, offsetof(mavlink_target_absolute_t, id) }, \
-         { "sensor_capabilities", NULL, MAVLINK_TYPE_UINT8_T, 0, 105, offsetof(mavlink_target_absolute_t, sensor_capabilities) }, \
+         { "frame", NULL, MAVLINK_TYPE_UINT8_T, 0, 105, offsetof(mavlink_target_absolute_t, frame) }, \
          { "lat", NULL, MAVLINK_TYPE_INT32_T, 0, 8, offsetof(mavlink_target_absolute_t, lat) }, \
          { "lon", NULL, MAVLINK_TYPE_INT32_T, 0, 12, offsetof(mavlink_target_absolute_t, lon) }, \
          { "alt", NULL, MAVLINK_TYPE_FLOAT, 0, 16, offsetof(mavlink_target_absolute_t, alt) }, \
@@ -85,33 +85,33 @@ typedef struct __mavlink_target_absolute_t {
  * @param component_id ID of this component (e.g. 200 for IMU)
  * @param msg The MAVLink message to compress the data into
  *
- * @param timestamp [us] Timestamp (UNIX epoch time).
- * @param id  The ID of the target if multiple targets are present
- * @param sensor_capabilities  Bitmap to indicate the sensor's reporting capabilities
- * @param lat [degE7] Target's latitude (WGS84)
- * @param lon [degE7] Target's longitude (WGS84)
- * @param alt [m] Target's altitude (AMSL)
- * @param vel [m/s] Target's velocity in its body frame
- * @param acc [m/s/s] Linear target's acceleration in its body frame
- * @param q_target  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
- * @param rates [rad/s] Target's roll, pitch and yaw rates
- * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors
- * @param vel_std [m/s] Standard deviation of the target's velocity in its body frame
- * @param acc_std [m/s/s] Standard deviation of the target's acceleration in its body frame
+ * @param time_usec [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+ * @param id  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
+ * @param frame  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
+ * @param lat [degE7] Target's latitude (WGS84). INT32_MAX if unknown.
+ * @param lon [degE7] Target's longitude (WGS84). INT32_MAX if unknown.
+ * @param alt [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
+ * @param vel [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param acc [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param q_target  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
+ * @param rates [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
+ * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
+ * @param vel_std [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
+ * @param acc_std [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
-                               uint64_t timestamp, uint8_t id, uint8_t sensor_capabilities, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
+                               uint64_t time_usec, uint8_t id, uint8_t frame, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN];
-    _mav_put_uint64_t(buf, 0, timestamp);
+    _mav_put_uint64_t(buf, 0, time_usec);
     _mav_put_int32_t(buf, 8, lat);
     _mav_put_int32_t(buf, 12, lon);
     _mav_put_float(buf, 16, alt);
     _mav_put_uint8_t(buf, 104, id);
-    _mav_put_uint8_t(buf, 105, sensor_capabilities);
+    _mav_put_uint8_t(buf, 105, frame);
     _mav_put_float_array(buf, 20, vel, 3);
     _mav_put_float_array(buf, 32, acc, 3);
     _mav_put_float_array(buf, 44, q_target, 4);
@@ -122,12 +122,12 @@ static inline uint16_t mavlink_msg_target_absolute_pack(uint32_t system_id, uint
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN);
 #else
     mavlink_target_absolute_t packet;
-    packet.timestamp = timestamp;
+    packet.time_usec = time_usec;
     packet.lat = lat;
     packet.lon = lon;
     packet.alt = alt;
     packet.id = id;
-    packet.sensor_capabilities = sensor_capabilities;
+    packet.frame = frame;
     mav_array_memcpy(packet.vel, vel, sizeof(float)*3);
     mav_array_memcpy(packet.acc, acc, sizeof(float)*3);
     mav_array_memcpy(packet.q_target, q_target, sizeof(float)*4);
@@ -149,33 +149,33 @@ static inline uint16_t mavlink_msg_target_absolute_pack(uint32_t system_id, uint
  * @param status MAVLink status structure
  * @param msg The MAVLink message to compress the data into
  *
- * @param timestamp [us] Timestamp (UNIX epoch time).
- * @param id  The ID of the target if multiple targets are present
- * @param sensor_capabilities  Bitmap to indicate the sensor's reporting capabilities
- * @param lat [degE7] Target's latitude (WGS84)
- * @param lon [degE7] Target's longitude (WGS84)
- * @param alt [m] Target's altitude (AMSL)
- * @param vel [m/s] Target's velocity in its body frame
- * @param acc [m/s/s] Linear target's acceleration in its body frame
- * @param q_target  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
- * @param rates [rad/s] Target's roll, pitch and yaw rates
- * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors
- * @param vel_std [m/s] Standard deviation of the target's velocity in its body frame
- * @param acc_std [m/s/s] Standard deviation of the target's acceleration in its body frame
+ * @param time_usec [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+ * @param id  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
+ * @param frame  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
+ * @param lat [degE7] Target's latitude (WGS84). INT32_MAX if unknown.
+ * @param lon [degE7] Target's longitude (WGS84). INT32_MAX if unknown.
+ * @param alt [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
+ * @param vel [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param acc [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param q_target  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
+ * @param rates [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
+ * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
+ * @param vel_std [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
+ * @param acc_std [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_pack_status(uint32_t system_id, uint8_t component_id, mavlink_status_t *_status, mavlink_message_t* msg,
-                               uint64_t timestamp, uint8_t id, uint8_t sensor_capabilities, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
+                               uint64_t time_usec, uint8_t id, uint8_t frame, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN];
-    _mav_put_uint64_t(buf, 0, timestamp);
+    _mav_put_uint64_t(buf, 0, time_usec);
     _mav_put_int32_t(buf, 8, lat);
     _mav_put_int32_t(buf, 12, lon);
     _mav_put_float(buf, 16, alt);
     _mav_put_uint8_t(buf, 104, id);
-    _mav_put_uint8_t(buf, 105, sensor_capabilities);
+    _mav_put_uint8_t(buf, 105, frame);
     _mav_put_float_array(buf, 20, vel, 3);
     _mav_put_float_array(buf, 32, acc, 3);
     _mav_put_float_array(buf, 44, q_target, 4);
@@ -186,12 +186,12 @@ static inline uint16_t mavlink_msg_target_absolute_pack_status(uint32_t system_i
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN);
 #else
     mavlink_target_absolute_t packet;
-    packet.timestamp = timestamp;
+    packet.time_usec = time_usec;
     packet.lat = lat;
     packet.lon = lon;
     packet.alt = alt;
     packet.id = id;
-    packet.sensor_capabilities = sensor_capabilities;
+    packet.frame = frame;
     mav_array_memcpy(packet.vel, vel, sizeof(float)*3);
     mav_array_memcpy(packet.acc, acc, sizeof(float)*3);
     mav_array_memcpy(packet.q_target, q_target, sizeof(float)*4);
@@ -216,34 +216,34 @@ static inline uint16_t mavlink_msg_target_absolute_pack_status(uint32_t system_i
  * @param component_id ID of this component (e.g. 200 for IMU)
  * @param chan The MAVLink channel this message will be sent over
  * @param msg The MAVLink message to compress the data into
- * @param timestamp [us] Timestamp (UNIX epoch time).
- * @param id  The ID of the target if multiple targets are present
- * @param sensor_capabilities  Bitmap to indicate the sensor's reporting capabilities
- * @param lat [degE7] Target's latitude (WGS84)
- * @param lon [degE7] Target's longitude (WGS84)
- * @param alt [m] Target's altitude (AMSL)
- * @param vel [m/s] Target's velocity in its body frame
- * @param acc [m/s/s] Linear target's acceleration in its body frame
- * @param q_target  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
- * @param rates [rad/s] Target's roll, pitch and yaw rates
- * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors
- * @param vel_std [m/s] Standard deviation of the target's velocity in its body frame
- * @param acc_std [m/s/s] Standard deviation of the target's acceleration in its body frame
+ * @param time_usec [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+ * @param id  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
+ * @param frame  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
+ * @param lat [degE7] Target's latitude (WGS84). INT32_MAX if unknown.
+ * @param lon [degE7] Target's longitude (WGS84). INT32_MAX if unknown.
+ * @param alt [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
+ * @param vel [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param acc [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param q_target  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
+ * @param rates [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
+ * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
+ * @param vel_std [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
+ * @param acc_std [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
-                                   uint64_t timestamp,uint8_t id,uint8_t sensor_capabilities,int32_t lat,int32_t lon,float alt,const float *vel,const float *acc,const float *q_target,const float *rates,const float *position_std,const float *vel_std,const float *acc_std)
+                                   uint64_t time_usec,uint8_t id,uint8_t frame,int32_t lat,int32_t lon,float alt,const float *vel,const float *acc,const float *q_target,const float *rates,const float *position_std,const float *vel_std,const float *acc_std)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN];
-    _mav_put_uint64_t(buf, 0, timestamp);
+    _mav_put_uint64_t(buf, 0, time_usec);
     _mav_put_int32_t(buf, 8, lat);
     _mav_put_int32_t(buf, 12, lon);
     _mav_put_float(buf, 16, alt);
     _mav_put_uint8_t(buf, 104, id);
-    _mav_put_uint8_t(buf, 105, sensor_capabilities);
+    _mav_put_uint8_t(buf, 105, frame);
     _mav_put_float_array(buf, 20, vel, 3);
     _mav_put_float_array(buf, 32, acc, 3);
     _mav_put_float_array(buf, 44, q_target, 4);
@@ -254,12 +254,12 @@ static inline uint16_t mavlink_msg_target_absolute_pack_chan(uint32_t system_id,
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN);
 #else
     mavlink_target_absolute_t packet;
-    packet.timestamp = timestamp;
+    packet.time_usec = time_usec;
     packet.lat = lat;
     packet.lon = lon;
     packet.alt = alt;
     packet.id = id;
-    packet.sensor_capabilities = sensor_capabilities;
+    packet.frame = frame;
     mav_array_memcpy(packet.vel, vel, sizeof(float)*3);
     mav_array_memcpy(packet.acc, acc, sizeof(float)*3);
     mav_array_memcpy(packet.q_target, q_target, sizeof(float)*4);
@@ -286,7 +286,7 @@ MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_target_absolute_t* target_absolute)
 {
     MAVLINK_DEPRECATED_CALL_BEGIN
-    return mavlink_msg_target_absolute_pack(system_id, component_id, msg, target_absolute->timestamp, target_absolute->id, target_absolute->sensor_capabilities, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
+    return mavlink_msg_target_absolute_pack(system_id, component_id, msg, target_absolute->time_usec, target_absolute->id, target_absolute->frame, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
     MAVLINK_DEPRECATED_CALL_END
 }
 
@@ -303,7 +303,7 @@ MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_target_absolute_t* target_absolute)
 {
     MAVLINK_DEPRECATED_CALL_BEGIN
-    return mavlink_msg_target_absolute_pack_chan(system_id, component_id, chan, msg, target_absolute->timestamp, target_absolute->id, target_absolute->sensor_capabilities, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
+    return mavlink_msg_target_absolute_pack_chan(system_id, component_id, chan, msg, target_absolute->time_usec, target_absolute->id, target_absolute->frame, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
     MAVLINK_DEPRECATED_CALL_END
 }
 
@@ -320,7 +320,7 @@ MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_encode_status(uint32_t system_id, uint8_t component_id, mavlink_status_t* _status, mavlink_message_t* msg, const mavlink_target_absolute_t* target_absolute)
 {
     MAVLINK_DEPRECATED_CALL_BEGIN
-    return mavlink_msg_target_absolute_pack_status(system_id, component_id, _status, msg,  target_absolute->timestamp, target_absolute->id, target_absolute->sensor_capabilities, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
+    return mavlink_msg_target_absolute_pack_status(system_id, component_id, _status, msg,  target_absolute->time_usec, target_absolute->id, target_absolute->frame, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
     MAVLINK_DEPRECATED_CALL_END
 }
 
@@ -328,33 +328,33 @@ static inline uint16_t mavlink_msg_target_absolute_encode_status(uint32_t system
  * @brief Send a target_absolute message
  * @param chan MAVLink channel to send the message
  *
- * @param timestamp [us] Timestamp (UNIX epoch time).
- * @param id  The ID of the target if multiple targets are present
- * @param sensor_capabilities  Bitmap to indicate the sensor's reporting capabilities
- * @param lat [degE7] Target's latitude (WGS84)
- * @param lon [degE7] Target's longitude (WGS84)
- * @param alt [m] Target's altitude (AMSL)
- * @param vel [m/s] Target's velocity in its body frame
- * @param acc [m/s/s] Linear target's acceleration in its body frame
- * @param q_target  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
- * @param rates [rad/s] Target's roll, pitch and yaw rates
- * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors
- * @param vel_std [m/s] Standard deviation of the target's velocity in its body frame
- * @param acc_std [m/s/s] Standard deviation of the target's acceleration in its body frame
+ * @param time_usec [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+ * @param id  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
+ * @param frame  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
+ * @param lat [degE7] Target's latitude (WGS84). INT32_MAX if unknown.
+ * @param lon [degE7] Target's longitude (WGS84). INT32_MAX if unknown.
+ * @param alt [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
+ * @param vel [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param acc [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
+ * @param q_target  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
+ * @param rates [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
+ * @param position_std [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
+ * @param vel_std [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
+ * @param acc_std [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
 MAVLINK_WIP
-static inline void mavlink_msg_target_absolute_send(mavlink_channel_t chan, uint64_t timestamp, uint8_t id, uint8_t sensor_capabilities, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
+static inline void mavlink_msg_target_absolute_send(mavlink_channel_t chan, uint64_t time_usec, uint8_t id, uint8_t frame, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN];
-    _mav_put_uint64_t(buf, 0, timestamp);
+    _mav_put_uint64_t(buf, 0, time_usec);
     _mav_put_int32_t(buf, 8, lat);
     _mav_put_int32_t(buf, 12, lon);
     _mav_put_float(buf, 16, alt);
     _mav_put_uint8_t(buf, 104, id);
-    _mav_put_uint8_t(buf, 105, sensor_capabilities);
+    _mav_put_uint8_t(buf, 105, frame);
     _mav_put_float_array(buf, 20, vel, 3);
     _mav_put_float_array(buf, 32, acc, 3);
     _mav_put_float_array(buf, 44, q_target, 4);
@@ -365,12 +365,12 @@ static inline void mavlink_msg_target_absolute_send(mavlink_channel_t chan, uint
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_TARGET_ABSOLUTE, buf, MAVLINK_MSG_ID_TARGET_ABSOLUTE_MIN_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_CRC);
 #else
     mavlink_target_absolute_t packet;
-    packet.timestamp = timestamp;
+    packet.time_usec = time_usec;
     packet.lat = lat;
     packet.lon = lon;
     packet.alt = alt;
     packet.id = id;
-    packet.sensor_capabilities = sensor_capabilities;
+    packet.frame = frame;
     mav_array_memcpy(packet.vel, vel, sizeof(float)*3);
     mav_array_memcpy(packet.acc, acc, sizeof(float)*3);
     mav_array_memcpy(packet.q_target, q_target, sizeof(float)*4);
@@ -392,7 +392,7 @@ static inline void mavlink_msg_target_absolute_send_struct(mavlink_channel_t cha
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     MAVLINK_DEPRECATED_CALL_BEGIN
-    mavlink_msg_target_absolute_send(chan, target_absolute->timestamp, target_absolute->id, target_absolute->sensor_capabilities, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
+    mavlink_msg_target_absolute_send(chan, target_absolute->time_usec, target_absolute->id, target_absolute->frame, target_absolute->lat, target_absolute->lon, target_absolute->alt, target_absolute->vel, target_absolute->acc, target_absolute->q_target, target_absolute->rates, target_absolute->position_std, target_absolute->vel_std, target_absolute->acc_std);
     MAVLINK_DEPRECATED_CALL_END
 #else
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_TARGET_ABSOLUTE, (const char *)target_absolute, MAVLINK_MSG_ID_TARGET_ABSOLUTE_MIN_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_CRC);
@@ -408,16 +408,16 @@ static inline void mavlink_msg_target_absolute_send_struct(mavlink_channel_t cha
   incoming message with minimum stack space usage.
  */
 MAVLINK_WIP
-static inline void mavlink_msg_target_absolute_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint64_t timestamp, uint8_t id, uint8_t sensor_capabilities, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
+static inline void mavlink_msg_target_absolute_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint64_t time_usec, uint8_t id, uint8_t frame, int32_t lat, int32_t lon, float alt, const float *vel, const float *acc, const float *q_target, const float *rates, const float *position_std, const float *vel_std, const float *acc_std)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char *buf = (char *)msgbuf;
-    _mav_put_uint64_t(buf, 0, timestamp);
+    _mav_put_uint64_t(buf, 0, time_usec);
     _mav_put_int32_t(buf, 8, lat);
     _mav_put_int32_t(buf, 12, lon);
     _mav_put_float(buf, 16, alt);
     _mav_put_uint8_t(buf, 104, id);
-    _mav_put_uint8_t(buf, 105, sensor_capabilities);
+    _mav_put_uint8_t(buf, 105, frame);
     _mav_put_float_array(buf, 20, vel, 3);
     _mav_put_float_array(buf, 32, acc, 3);
     _mav_put_float_array(buf, 44, q_target, 4);
@@ -428,12 +428,12 @@ static inline void mavlink_msg_target_absolute_send_buf(mavlink_message_t *msgbu
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_TARGET_ABSOLUTE, buf, MAVLINK_MSG_ID_TARGET_ABSOLUTE_MIN_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_LEN, MAVLINK_MSG_ID_TARGET_ABSOLUTE_CRC);
 #else
     mavlink_target_absolute_t *packet = (mavlink_target_absolute_t *)msgbuf;
-    packet->timestamp = timestamp;
+    packet->time_usec = time_usec;
     packet->lat = lat;
     packet->lon = lon;
     packet->alt = alt;
     packet->id = id;
-    packet->sensor_capabilities = sensor_capabilities;
+    packet->frame = frame;
     mav_array_memcpy(packet->vel, vel, sizeof(float)*3);
     mav_array_memcpy(packet->acc, acc, sizeof(float)*3);
     mav_array_memcpy(packet->q_target, q_target, sizeof(float)*4);
@@ -452,12 +452,12 @@ static inline void mavlink_msg_target_absolute_send_buf(mavlink_message_t *msgbu
 
 
 /**
- * @brief Get field timestamp from target_absolute message
+ * @brief Get field time_usec from target_absolute message
  *
- * @return [us] Timestamp (UNIX epoch time).
+ * @return [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
  */
 MAVLINK_WIP
-static inline uint64_t mavlink_msg_target_absolute_get_timestamp(const mavlink_message_t* msg)
+static inline uint64_t mavlink_msg_target_absolute_get_time_usec(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint64_t(msg,  0);
 }
@@ -465,7 +465,7 @@ static inline uint64_t mavlink_msg_target_absolute_get_timestamp(const mavlink_m
 /**
  * @brief Get field id from target_absolute message
  *
- * @return  The ID of the target if multiple targets are present
+ * @return  Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
  */
 MAVLINK_WIP
 static inline uint8_t mavlink_msg_target_absolute_get_id(const mavlink_message_t* msg)
@@ -474,12 +474,12 @@ static inline uint8_t mavlink_msg_target_absolute_get_id(const mavlink_message_t
 }
 
 /**
- * @brief Get field sensor_capabilities from target_absolute message
+ * @brief Get field frame from target_absolute message
  *
- * @return  Bitmap to indicate the sensor's reporting capabilities
+ * @return  Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
  */
 MAVLINK_WIP
-static inline uint8_t mavlink_msg_target_absolute_get_sensor_capabilities(const mavlink_message_t* msg)
+static inline uint8_t mavlink_msg_target_absolute_get_frame(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  105);
 }
@@ -487,7 +487,7 @@ static inline uint8_t mavlink_msg_target_absolute_get_sensor_capabilities(const 
 /**
  * @brief Get field lat from target_absolute message
  *
- * @return [degE7] Target's latitude (WGS84)
+ * @return [degE7] Target's latitude (WGS84). INT32_MAX if unknown.
  */
 MAVLINK_WIP
 static inline int32_t mavlink_msg_target_absolute_get_lat(const mavlink_message_t* msg)
@@ -498,7 +498,7 @@ static inline int32_t mavlink_msg_target_absolute_get_lat(const mavlink_message_
 /**
  * @brief Get field lon from target_absolute message
  *
- * @return [degE7] Target's longitude (WGS84)
+ * @return [degE7] Target's longitude (WGS84). INT32_MAX if unknown.
  */
 MAVLINK_WIP
 static inline int32_t mavlink_msg_target_absolute_get_lon(const mavlink_message_t* msg)
@@ -509,7 +509,7 @@ static inline int32_t mavlink_msg_target_absolute_get_lon(const mavlink_message_
 /**
  * @brief Get field alt from target_absolute message
  *
- * @return [m] Target's altitude (AMSL)
+ * @return [m] Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
  */
 MAVLINK_WIP
 static inline float mavlink_msg_target_absolute_get_alt(const mavlink_message_t* msg)
@@ -520,7 +520,7 @@ static inline float mavlink_msg_target_absolute_get_alt(const mavlink_message_t*
 /**
  * @brief Get field vel from target_absolute message
  *
- * @return [m/s] Target's velocity in its body frame
+ * @return [m/s] Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_vel(const mavlink_message_t* msg, float *vel)
@@ -531,7 +531,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_vel(const mavlink_message
 /**
  * @brief Get field acc from target_absolute message
  *
- * @return [m/s/s] Linear target's acceleration in its body frame
+ * @return [m/s/s] Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_acc(const mavlink_message_t* msg, float *acc)
@@ -542,7 +542,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_acc(const mavlink_message
 /**
  * @brief Get field q_target from target_absolute message
  *
- * @return  Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
+ * @return  Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_q_target(const mavlink_message_t* msg, float *q_target)
@@ -553,7 +553,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_q_target(const mavlink_me
 /**
  * @brief Get field rates from target_absolute message
  *
- * @return [rad/s] Target's roll, pitch and yaw rates
+ * @return [rad/s] Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_rates(const mavlink_message_t* msg, float *rates)
@@ -564,7 +564,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_rates(const mavlink_messa
 /**
  * @brief Get field position_std from target_absolute message
  *
- * @return [m] Standard deviation of horizontal (eph) and vertical (epv) position errors
+ * @return [m] Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_position_std(const mavlink_message_t* msg, float *position_std)
@@ -575,7 +575,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_position_std(const mavlin
 /**
  * @brief Get field vel_std from target_absolute message
  *
- * @return [m/s] Standard deviation of the target's velocity in its body frame
+ * @return [m/s] Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_vel_std(const mavlink_message_t* msg, float *vel_std)
@@ -586,7 +586,7 @@ static inline uint16_t mavlink_msg_target_absolute_get_vel_std(const mavlink_mes
 /**
  * @brief Get field acc_std from target_absolute message
  *
- * @return [m/s/s] Standard deviation of the target's acceleration in its body frame
+ * @return [m/s/s] Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
  */
 MAVLINK_WIP
 static inline uint16_t mavlink_msg_target_absolute_get_acc_std(const mavlink_message_t* msg, float *acc_std)
@@ -605,7 +605,7 @@ static inline void mavlink_msg_target_absolute_decode(const mavlink_message_t* m
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     MAVLINK_DEPRECATED_CALL_BEGIN
-    target_absolute->timestamp = mavlink_msg_target_absolute_get_timestamp(msg);
+    target_absolute->time_usec = mavlink_msg_target_absolute_get_time_usec(msg);
     target_absolute->lat = mavlink_msg_target_absolute_get_lat(msg);
     target_absolute->lon = mavlink_msg_target_absolute_get_lon(msg);
     target_absolute->alt = mavlink_msg_target_absolute_get_alt(msg);
@@ -617,7 +617,7 @@ static inline void mavlink_msg_target_absolute_decode(const mavlink_message_t* m
     mavlink_msg_target_absolute_get_vel_std(msg, target_absolute->vel_std);
     mavlink_msg_target_absolute_get_acc_std(msg, target_absolute->acc_std);
     target_absolute->id = mavlink_msg_target_absolute_get_id(msg);
-    target_absolute->sensor_capabilities = mavlink_msg_target_absolute_get_sensor_capabilities(msg);
+    target_absolute->frame = mavlink_msg_target_absolute_get_frame(msg);
     MAVLINK_DEPRECATED_CALL_END
 
 #else
