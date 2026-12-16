@@ -2386,10 +2386,10 @@ typedef enum MAV_ODID_ARM_STATUS
 #define HAVE_ENUM_TUNE_FORMAT
 typedef enum TUNE_FORMAT
 {
-   TUNE_FORMAT_QBASIC1_1=1, /* Format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play. | */
-   TUNE_FORMAT_MML_MODERN=2, /* Format is Modern Music Markup Language (MML): https://en.wikipedia.org/wiki/Music_Macro_Language#Modern_MML. | */
+   TUNE_FORMAT_QBASIC1_1 MAVLINK_ENUM_DEPRECATED=1, /* Format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play. | */
+   TUNE_FORMAT_MML_MODERN MAVLINK_ENUM_DEPRECATED=2, /* Format is Modern Music Markup Language (MML): https://en.wikipedia.org/wiki/Music_Macro_Language#Modern_MML. | */
    TUNE_FORMAT_ENUM_END=3, /*  | */
-} TUNE_FORMAT;
+} TUNE_FORMAT MAVLINK_ENUM_DEPRECATED;
 #endif
 
 /** @brief Type of AIS vessel, enum duplicated from AIS standard, https://gpsd.gitlab.io/gpsd/AIVDM.html */

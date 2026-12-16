@@ -58,6 +58,7 @@ typedef struct __mavlink_play_tune_v2_t {
  * @param tune  Tune definition as a NULL-terminated string.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
                                uint32_t target_system, uint8_t target_component, uint32_t format, const char *tune)
 {
@@ -94,6 +95,7 @@ static inline uint16_t mavlink_msg_play_tune_v2_pack(uint32_t system_id, uint8_t
  * @param tune  Tune definition as a NULL-terminated string.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_pack_status(uint32_t system_id, uint8_t component_id, mavlink_status_t *_status, mavlink_message_t* msg,
                                uint32_t target_system, uint8_t target_component, uint32_t format, const char *tune)
 {
@@ -133,6 +135,7 @@ static inline uint16_t mavlink_msg_play_tune_v2_pack_status(uint32_t system_id, 
  * @param tune  Tune definition as a NULL-terminated string.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
                                    uint32_t target_system,uint8_t target_component,uint32_t format,const char *tune)
@@ -165,9 +168,12 @@ static inline uint16_t mavlink_msg_play_tune_v2_pack_chan(uint32_t system_id, ui
  * @param msg The MAVLink message to compress the data into
  * @param play_tune_v2 C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_play_tune_v2_t* play_tune_v2)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_play_tune_v2_pack(system_id, component_id, msg, play_tune_v2->target_system, play_tune_v2->target_component, play_tune_v2->format, play_tune_v2->tune);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -179,9 +185,12 @@ static inline uint16_t mavlink_msg_play_tune_v2_encode(uint32_t system_id, uint8
  * @param msg The MAVLink message to compress the data into
  * @param play_tune_v2 C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_play_tune_v2_t* play_tune_v2)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_play_tune_v2_pack_chan(system_id, component_id, chan, msg, play_tune_v2->target_system, play_tune_v2->target_component, play_tune_v2->format, play_tune_v2->tune);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -193,9 +202,12 @@ static inline uint16_t mavlink_msg_play_tune_v2_encode_chan(uint32_t system_id, 
  * @param msg The MAVLink message to compress the data into
  * @param play_tune_v2 C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_encode_status(uint32_t system_id, uint8_t component_id, mavlink_status_t* _status, mavlink_message_t* msg, const mavlink_play_tune_v2_t* play_tune_v2)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_play_tune_v2_pack_status(system_id, component_id, _status, msg,  play_tune_v2->target_system, play_tune_v2->target_component, play_tune_v2->format, play_tune_v2->tune);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -209,6 +221,7 @@ static inline uint16_t mavlink_msg_play_tune_v2_encode_status(uint32_t system_id
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_play_tune_v2_send(mavlink_channel_t chan, uint32_t target_system, uint8_t target_component, uint32_t format, const char *tune)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -233,10 +246,13 @@ static inline void mavlink_msg_play_tune_v2_send(mavlink_channel_t chan, uint32_
  * @param chan MAVLink channel to send the message
  * @param struct The MAVLink struct to serialize
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_play_tune_v2_send_struct(mavlink_channel_t chan, const mavlink_play_tune_v2_t* play_tune_v2)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
+    MAVLINK_DEPRECATED_CALL_BEGIN
     mavlink_msg_play_tune_v2_send(chan, play_tune_v2->target_system, play_tune_v2->target_component, play_tune_v2->format, play_tune_v2->tune);
+    MAVLINK_DEPRECATED_CALL_END
 #else
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_PLAY_TUNE_V2, (const char *)play_tune_v2, MAVLINK_MSG_ID_PLAY_TUNE_V2_MIN_LEN, MAVLINK_MSG_ID_PLAY_TUNE_V2_LEN, MAVLINK_MSG_ID_PLAY_TUNE_V2_CRC);
 #endif
@@ -250,6 +266,7 @@ static inline void mavlink_msg_play_tune_v2_send_struct(mavlink_channel_t chan, 
   is usually the receive buffer for the channel, and allows a reply to an
   incoming message with minimum stack space usage.
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_play_tune_v2_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint32_t target_system, uint8_t target_component, uint32_t format, const char *tune)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -280,6 +297,7 @@ static inline void mavlink_msg_play_tune_v2_send_buf(mavlink_message_t *msgbuf, 
  *
  * @return  Component ID
  */
+MAVLINK_DEPRECATED
 static inline uint8_t mavlink_msg_play_tune_v2_get_target_component(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  5);
@@ -290,6 +308,7 @@ static inline uint8_t mavlink_msg_play_tune_v2_get_target_component(const mavlin
  *
  * @return  Tune format
  */
+MAVLINK_DEPRECATED
 static inline uint32_t mavlink_msg_play_tune_v2_get_format(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint32_t(msg,  0);
@@ -300,6 +319,7 @@ static inline uint32_t mavlink_msg_play_tune_v2_get_format(const mavlink_message
  *
  * @return  Tune definition as a NULL-terminated string.
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_play_tune_v2_get_tune(const mavlink_message_t* msg, char *tune)
 {
     return _MAV_RETURN_char_array(msg, tune, 248,  6);
@@ -311,13 +331,16 @@ static inline uint16_t mavlink_msg_play_tune_v2_get_tune(const mavlink_message_t
  * @param msg The message to decode
  * @param play_tune_v2 C-struct to decode the message contents into
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_play_tune_v2_decode(const mavlink_message_t* msg, mavlink_play_tune_v2_t* play_tune_v2)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
+    MAVLINK_DEPRECATED_CALL_BEGIN
     play_tune_v2->format = mavlink_msg_play_tune_v2_get_format(msg);
     play_tune_v2->target_system = _MAV_RETURN_uint8_t(msg, 4);
     play_tune_v2->target_component = mavlink_msg_play_tune_v2_get_target_component(msg);
     mavlink_msg_play_tune_v2_get_tune(msg, play_tune_v2->tune);
+    MAVLINK_DEPRECATED_CALL_END
     if (msg->incompat_flags & MAVLINK_IFLAG_TARGET32) {
         // This uint8_t field cannot retain a wide target. The sentinel is NOT reserved.
         // For routing use mavlink_msg_get_target_sysid(msg, mavlink_get_msg_entry(msg->msgid)).
