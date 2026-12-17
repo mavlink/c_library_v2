@@ -10,7 +10,7 @@ typedef struct __mavlink_global_position_int_cov_t {
  uint64_t time_usec; /*< [us] Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.*/
  int32_t lat; /*< [degE7] Latitude*/
  int32_t lon; /*< [degE7] Longitude*/
- int32_t alt; /*< [mm] Altitude in meters above MSL*/
+ int32_t alt; /*< [mm] Altitude above MSL*/
  int32_t relative_alt; /*< [mm] Altitude above ground*/
  float vx; /*< [m/s] Ground X Speed (Latitude)*/
  float vy; /*< [m/s] Ground Y Speed (Longitude)*/
@@ -74,7 +74,7 @@ typedef struct __mavlink_global_position_int_cov_t {
  * @param estimator_type  Class id of the estimator this estimate originated from.
  * @param lat [degE7] Latitude
  * @param lon [degE7] Longitude
- * @param alt [mm] Altitude in meters above MSL
+ * @param alt [mm] Altitude above MSL
  * @param relative_alt [mm] Altitude above ground
  * @param vx [m/s] Ground X Speed (Latitude)
  * @param vy [m/s] Ground Y Speed (Longitude)
@@ -128,7 +128,7 @@ static inline uint16_t mavlink_msg_global_position_int_cov_pack(uint32_t system_
  * @param estimator_type  Class id of the estimator this estimate originated from.
  * @param lat [degE7] Latitude
  * @param lon [degE7] Longitude
- * @param alt [mm] Altitude in meters above MSL
+ * @param alt [mm] Altitude above MSL
  * @param relative_alt [mm] Altitude above ground
  * @param vx [m/s] Ground X Speed (Latitude)
  * @param vy [m/s] Ground Y Speed (Longitude)
@@ -185,7 +185,7 @@ static inline uint16_t mavlink_msg_global_position_int_cov_pack_status(uint32_t 
  * @param estimator_type  Class id of the estimator this estimate originated from.
  * @param lat [degE7] Latitude
  * @param lon [degE7] Longitude
- * @param alt [mm] Altitude in meters above MSL
+ * @param alt [mm] Altitude above MSL
  * @param relative_alt [mm] Altitude above ground
  * @param vx [m/s] Ground X Speed (Latitude)
  * @param vy [m/s] Ground Y Speed (Longitude)
@@ -278,7 +278,7 @@ static inline uint16_t mavlink_msg_global_position_int_cov_encode_status(uint32_
  * @param estimator_type  Class id of the estimator this estimate originated from.
  * @param lat [degE7] Latitude
  * @param lon [degE7] Longitude
- * @param alt [mm] Altitude in meters above MSL
+ * @param alt [mm] Altitude above MSL
  * @param relative_alt [mm] Altitude above ground
  * @param vx [m/s] Ground X Speed (Latitude)
  * @param vy [m/s] Ground Y Speed (Longitude)
@@ -420,7 +420,7 @@ static inline int32_t mavlink_msg_global_position_int_cov_get_lon(const mavlink_
 /**
  * @brief Get field alt from global_position_int_cov message
  *
- * @return [mm] Altitude in meters above MSL
+ * @return [mm] Altitude above MSL
  */
 static inline int32_t mavlink_msg_global_position_int_cov_get_alt(const mavlink_message_t* msg)
 {
