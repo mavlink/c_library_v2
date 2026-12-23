@@ -5,21 +5,28 @@
 
 #define MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT 62
 
-
+MAVPACKED(
 typedef struct __mavlink_nav_controller_output_t {
  float nav_roll; /*< [deg] Current desired roll*/
  float nav_pitch; /*< [deg] Current desired pitch*/
- float alt_error; /*< [m] Current altitude error*/
- float aspd_error; /*< [m/s] Current airspeed error*/
+ float alt_error; /*< [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).*/
+ float aspd_error; /*<  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.*/
  float xtrack_error; /*< [m] Current crosstrack error on x-y plane*/
- int16_t nav_bearing; /*< [deg] Current desired heading*/
+ int16_t nav_bearing; /*< [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.*/
  int16_t target_bearing; /*< [deg] Bearing to current waypoint/target*/
  uint16_t wp_dist; /*< [m] Distance to active waypoint*/
-} mavlink_nav_controller_output_t;
+ uint8_t setpoint_flags; /*<  Flags indicating which fields contain valid data and are being controlled in the indicated way.*/
+ uint8_t speed_type; /*<  Type of speed in nav_speed.*/
+ uint16_t nav_heading; /*< [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).*/
+ float nav_alt; /*< [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).*/
+ float nav_speed; /*< [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).*/
+ uint16_t nav_course; /*< [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).*/
+ float speed_error; /*< [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.*/
+}) mavlink_nav_controller_output_t;
 
-#define MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN 26
+#define MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN 44
 #define MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN 26
-#define MAVLINK_MSG_ID_62_LEN 26
+#define MAVLINK_MSG_ID_62_LEN 44
 #define MAVLINK_MSG_ID_62_MIN_LEN 26
 
 #define MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC 183
@@ -31,7 +38,7 @@ typedef struct __mavlink_nav_controller_output_t {
 #define MAVLINK_MESSAGE_INFO_NAV_CONTROLLER_OUTPUT { \
     62, \
     "NAV_CONTROLLER_OUTPUT", \
-    8, \
+    15, \
     {  { "nav_roll", NULL, MAVLINK_TYPE_FLOAT, 0, 0, offsetof(mavlink_nav_controller_output_t, nav_roll) }, \
          { "nav_pitch", NULL, MAVLINK_TYPE_FLOAT, 0, 4, offsetof(mavlink_nav_controller_output_t, nav_pitch) }, \
          { "nav_bearing", NULL, MAVLINK_TYPE_INT16_T, 0, 20, offsetof(mavlink_nav_controller_output_t, nav_bearing) }, \
@@ -40,12 +47,19 @@ typedef struct __mavlink_nav_controller_output_t {
          { "alt_error", NULL, MAVLINK_TYPE_FLOAT, 0, 8, offsetof(mavlink_nav_controller_output_t, alt_error) }, \
          { "aspd_error", NULL, MAVLINK_TYPE_FLOAT, 0, 12, offsetof(mavlink_nav_controller_output_t, aspd_error) }, \
          { "xtrack_error", NULL, MAVLINK_TYPE_FLOAT, 0, 16, offsetof(mavlink_nav_controller_output_t, xtrack_error) }, \
+         { "setpoint_flags", NULL, MAVLINK_TYPE_UINT8_T, 0, 26, offsetof(mavlink_nav_controller_output_t, setpoint_flags) }, \
+         { "speed_type", NULL, MAVLINK_TYPE_UINT8_T, 0, 27, offsetof(mavlink_nav_controller_output_t, speed_type) }, \
+         { "nav_heading", NULL, MAVLINK_TYPE_UINT16_T, 0, 28, offsetof(mavlink_nav_controller_output_t, nav_heading) }, \
+         { "nav_alt", NULL, MAVLINK_TYPE_FLOAT, 0, 30, offsetof(mavlink_nav_controller_output_t, nav_alt) }, \
+         { "nav_speed", NULL, MAVLINK_TYPE_FLOAT, 0, 34, offsetof(mavlink_nav_controller_output_t, nav_speed) }, \
+         { "nav_course", NULL, MAVLINK_TYPE_UINT16_T, 0, 38, offsetof(mavlink_nav_controller_output_t, nav_course) }, \
+         { "speed_error", NULL, MAVLINK_TYPE_FLOAT, 0, 40, offsetof(mavlink_nav_controller_output_t, speed_error) }, \
          } \
 }
 #else
 #define MAVLINK_MESSAGE_INFO_NAV_CONTROLLER_OUTPUT { \
     "NAV_CONTROLLER_OUTPUT", \
-    8, \
+    15, \
     {  { "nav_roll", NULL, MAVLINK_TYPE_FLOAT, 0, 0, offsetof(mavlink_nav_controller_output_t, nav_roll) }, \
          { "nav_pitch", NULL, MAVLINK_TYPE_FLOAT, 0, 4, offsetof(mavlink_nav_controller_output_t, nav_pitch) }, \
          { "nav_bearing", NULL, MAVLINK_TYPE_INT16_T, 0, 20, offsetof(mavlink_nav_controller_output_t, nav_bearing) }, \
@@ -54,6 +68,13 @@ typedef struct __mavlink_nav_controller_output_t {
          { "alt_error", NULL, MAVLINK_TYPE_FLOAT, 0, 8, offsetof(mavlink_nav_controller_output_t, alt_error) }, \
          { "aspd_error", NULL, MAVLINK_TYPE_FLOAT, 0, 12, offsetof(mavlink_nav_controller_output_t, aspd_error) }, \
          { "xtrack_error", NULL, MAVLINK_TYPE_FLOAT, 0, 16, offsetof(mavlink_nav_controller_output_t, xtrack_error) }, \
+         { "setpoint_flags", NULL, MAVLINK_TYPE_UINT8_T, 0, 26, offsetof(mavlink_nav_controller_output_t, setpoint_flags) }, \
+         { "speed_type", NULL, MAVLINK_TYPE_UINT8_T, 0, 27, offsetof(mavlink_nav_controller_output_t, speed_type) }, \
+         { "nav_heading", NULL, MAVLINK_TYPE_UINT16_T, 0, 28, offsetof(mavlink_nav_controller_output_t, nav_heading) }, \
+         { "nav_alt", NULL, MAVLINK_TYPE_FLOAT, 0, 30, offsetof(mavlink_nav_controller_output_t, nav_alt) }, \
+         { "nav_speed", NULL, MAVLINK_TYPE_FLOAT, 0, 34, offsetof(mavlink_nav_controller_output_t, nav_speed) }, \
+         { "nav_course", NULL, MAVLINK_TYPE_UINT16_T, 0, 38, offsetof(mavlink_nav_controller_output_t, nav_course) }, \
+         { "speed_error", NULL, MAVLINK_TYPE_FLOAT, 0, 40, offsetof(mavlink_nav_controller_output_t, speed_error) }, \
          } \
 }
 #endif
@@ -66,16 +87,23 @@ typedef struct __mavlink_nav_controller_output_t {
  *
  * @param nav_roll [deg] Current desired roll
  * @param nav_pitch [deg] Current desired pitch
- * @param nav_bearing [deg] Current desired heading
+ * @param nav_bearing [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
  * @param target_bearing [deg] Bearing to current waypoint/target
  * @param wp_dist [m] Distance to active waypoint
- * @param alt_error [m] Current altitude error
- * @param aspd_error [m/s] Current airspeed error
+ * @param alt_error [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
+ * @param aspd_error  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
  * @param xtrack_error [m] Current crosstrack error on x-y plane
+ * @param setpoint_flags  Flags indicating which fields contain valid data and are being controlled in the indicated way.
+ * @param speed_type  Type of speed in nav_speed.
+ * @param nav_heading [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_alt [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_speed [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_course [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param speed_error [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 static inline uint16_t mavlink_msg_nav_controller_output_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
-                               float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error)
+                               float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error, uint8_t setpoint_flags, uint8_t speed_type, uint16_t nav_heading, float nav_alt, float nav_speed, uint16_t nav_course, float speed_error)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN];
@@ -87,6 +115,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack(uint32_t system_id
     _mav_put_int16_t(buf, 20, nav_bearing);
     _mav_put_int16_t(buf, 22, target_bearing);
     _mav_put_uint16_t(buf, 24, wp_dist);
+    _mav_put_uint8_t(buf, 26, setpoint_flags);
+    _mav_put_uint8_t(buf, 27, speed_type);
+    _mav_put_uint16_t(buf, 28, nav_heading);
+    _mav_put_float(buf, 30, nav_alt);
+    _mav_put_float(buf, 34, nav_speed);
+    _mav_put_uint16_t(buf, 38, nav_course);
+    _mav_put_float(buf, 40, speed_error);
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #else
@@ -99,6 +134,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack(uint32_t system_id
     packet.nav_bearing = nav_bearing;
     packet.target_bearing = target_bearing;
     packet.wp_dist = wp_dist;
+    packet.setpoint_flags = setpoint_flags;
+    packet.speed_type = speed_type;
+    packet.nav_heading = nav_heading;
+    packet.nav_alt = nav_alt;
+    packet.nav_speed = nav_speed;
+    packet.nav_course = nav_course;
+    packet.speed_error = speed_error;
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), &packet, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #endif
@@ -116,16 +158,23 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack(uint32_t system_id
  *
  * @param nav_roll [deg] Current desired roll
  * @param nav_pitch [deg] Current desired pitch
- * @param nav_bearing [deg] Current desired heading
+ * @param nav_bearing [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
  * @param target_bearing [deg] Bearing to current waypoint/target
  * @param wp_dist [m] Distance to active waypoint
- * @param alt_error [m] Current altitude error
- * @param aspd_error [m/s] Current airspeed error
+ * @param alt_error [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
+ * @param aspd_error  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
  * @param xtrack_error [m] Current crosstrack error on x-y plane
+ * @param setpoint_flags  Flags indicating which fields contain valid data and are being controlled in the indicated way.
+ * @param speed_type  Type of speed in nav_speed.
+ * @param nav_heading [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_alt [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_speed [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_course [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param speed_error [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 static inline uint16_t mavlink_msg_nav_controller_output_pack_status(uint32_t system_id, uint8_t component_id, mavlink_status_t *_status, mavlink_message_t* msg,
-                               float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error)
+                               float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error, uint8_t setpoint_flags, uint8_t speed_type, uint16_t nav_heading, float nav_alt, float nav_speed, uint16_t nav_course, float speed_error)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN];
@@ -137,6 +186,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_status(uint32_t sy
     _mav_put_int16_t(buf, 20, nav_bearing);
     _mav_put_int16_t(buf, 22, target_bearing);
     _mav_put_uint16_t(buf, 24, wp_dist);
+    _mav_put_uint8_t(buf, 26, setpoint_flags);
+    _mav_put_uint8_t(buf, 27, speed_type);
+    _mav_put_uint16_t(buf, 28, nav_heading);
+    _mav_put_float(buf, 30, nav_alt);
+    _mav_put_float(buf, 34, nav_speed);
+    _mav_put_uint16_t(buf, 38, nav_course);
+    _mav_put_float(buf, 40, speed_error);
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #else
@@ -149,6 +205,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_status(uint32_t sy
     packet.nav_bearing = nav_bearing;
     packet.target_bearing = target_bearing;
     packet.wp_dist = wp_dist;
+    packet.setpoint_flags = setpoint_flags;
+    packet.speed_type = speed_type;
+    packet.nav_heading = nav_heading;
+    packet.nav_alt = nav_alt;
+    packet.nav_speed = nav_speed;
+    packet.nav_course = nav_course;
+    packet.speed_error = speed_error;
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), &packet, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #endif
@@ -169,17 +232,24 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_status(uint32_t sy
  * @param msg The MAVLink message to compress the data into
  * @param nav_roll [deg] Current desired roll
  * @param nav_pitch [deg] Current desired pitch
- * @param nav_bearing [deg] Current desired heading
+ * @param nav_bearing [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
  * @param target_bearing [deg] Bearing to current waypoint/target
  * @param wp_dist [m] Distance to active waypoint
- * @param alt_error [m] Current altitude error
- * @param aspd_error [m/s] Current airspeed error
+ * @param alt_error [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
+ * @param aspd_error  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
  * @param xtrack_error [m] Current crosstrack error on x-y plane
+ * @param setpoint_flags  Flags indicating which fields contain valid data and are being controlled in the indicated way.
+ * @param speed_type  Type of speed in nav_speed.
+ * @param nav_heading [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_alt [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_speed [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_course [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param speed_error [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 static inline uint16_t mavlink_msg_nav_controller_output_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
-                                   float nav_roll,float nav_pitch,int16_t nav_bearing,int16_t target_bearing,uint16_t wp_dist,float alt_error,float aspd_error,float xtrack_error)
+                                   float nav_roll,float nav_pitch,int16_t nav_bearing,int16_t target_bearing,uint16_t wp_dist,float alt_error,float aspd_error,float xtrack_error,uint8_t setpoint_flags,uint8_t speed_type,uint16_t nav_heading,float nav_alt,float nav_speed,uint16_t nav_course,float speed_error)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN];
@@ -191,6 +261,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_chan(uint32_t syst
     _mav_put_int16_t(buf, 20, nav_bearing);
     _mav_put_int16_t(buf, 22, target_bearing);
     _mav_put_uint16_t(buf, 24, wp_dist);
+    _mav_put_uint8_t(buf, 26, setpoint_flags);
+    _mav_put_uint8_t(buf, 27, speed_type);
+    _mav_put_uint16_t(buf, 28, nav_heading);
+    _mav_put_float(buf, 30, nav_alt);
+    _mav_put_float(buf, 34, nav_speed);
+    _mav_put_uint16_t(buf, 38, nav_course);
+    _mav_put_float(buf, 40, speed_error);
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), buf, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #else
@@ -203,6 +280,13 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_chan(uint32_t syst
     packet.nav_bearing = nav_bearing;
     packet.target_bearing = target_bearing;
     packet.wp_dist = wp_dist;
+    packet.setpoint_flags = setpoint_flags;
+    packet.speed_type = speed_type;
+    packet.nav_heading = nav_heading;
+    packet.nav_alt = nav_alt;
+    packet.nav_speed = nav_speed;
+    packet.nav_course = nav_course;
+    packet.speed_error = speed_error;
 
         memcpy(_MAV_PAYLOAD_NON_CONST(msg), &packet, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN);
 #endif
@@ -221,7 +305,7 @@ static inline uint16_t mavlink_msg_nav_controller_output_pack_chan(uint32_t syst
  */
 static inline uint16_t mavlink_msg_nav_controller_output_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_nav_controller_output_t* nav_controller_output)
 {
-    return mavlink_msg_nav_controller_output_pack(system_id, component_id, msg, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error);
+    return mavlink_msg_nav_controller_output_pack(system_id, component_id, msg, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error, nav_controller_output->setpoint_flags, nav_controller_output->speed_type, nav_controller_output->nav_heading, nav_controller_output->nav_alt, nav_controller_output->nav_speed, nav_controller_output->nav_course, nav_controller_output->speed_error);
 }
 
 /**
@@ -235,7 +319,7 @@ static inline uint16_t mavlink_msg_nav_controller_output_encode(uint32_t system_
  */
 static inline uint16_t mavlink_msg_nav_controller_output_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_nav_controller_output_t* nav_controller_output)
 {
-    return mavlink_msg_nav_controller_output_pack_chan(system_id, component_id, chan, msg, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error);
+    return mavlink_msg_nav_controller_output_pack_chan(system_id, component_id, chan, msg, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error, nav_controller_output->setpoint_flags, nav_controller_output->speed_type, nav_controller_output->nav_heading, nav_controller_output->nav_alt, nav_controller_output->nav_speed, nav_controller_output->nav_course, nav_controller_output->speed_error);
 }
 
 /**
@@ -249,7 +333,7 @@ static inline uint16_t mavlink_msg_nav_controller_output_encode_chan(uint32_t sy
  */
 static inline uint16_t mavlink_msg_nav_controller_output_encode_status(uint32_t system_id, uint8_t component_id, mavlink_status_t* _status, mavlink_message_t* msg, const mavlink_nav_controller_output_t* nav_controller_output)
 {
-    return mavlink_msg_nav_controller_output_pack_status(system_id, component_id, _status, msg,  nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error);
+    return mavlink_msg_nav_controller_output_pack_status(system_id, component_id, _status, msg,  nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error, nav_controller_output->setpoint_flags, nav_controller_output->speed_type, nav_controller_output->nav_heading, nav_controller_output->nav_alt, nav_controller_output->nav_speed, nav_controller_output->nav_course, nav_controller_output->speed_error);
 }
 
 /**
@@ -258,16 +342,23 @@ static inline uint16_t mavlink_msg_nav_controller_output_encode_status(uint32_t 
  *
  * @param nav_roll [deg] Current desired roll
  * @param nav_pitch [deg] Current desired pitch
- * @param nav_bearing [deg] Current desired heading
+ * @param nav_bearing [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
  * @param target_bearing [deg] Bearing to current waypoint/target
  * @param wp_dist [m] Distance to active waypoint
- * @param alt_error [m] Current altitude error
- * @param aspd_error [m/s] Current airspeed error
+ * @param alt_error [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
+ * @param aspd_error  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
  * @param xtrack_error [m] Current crosstrack error on x-y plane
+ * @param setpoint_flags  Flags indicating which fields contain valid data and are being controlled in the indicated way.
+ * @param speed_type  Type of speed in nav_speed.
+ * @param nav_heading [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_alt [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_speed [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param nav_course [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ * @param speed_error [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
-static inline void mavlink_msg_nav_controller_output_send(mavlink_channel_t chan, float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error)
+static inline void mavlink_msg_nav_controller_output_send(mavlink_channel_t chan, float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error, uint8_t setpoint_flags, uint8_t speed_type, uint16_t nav_heading, float nav_alt, float nav_speed, uint16_t nav_course, float speed_error)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN];
@@ -279,6 +370,13 @@ static inline void mavlink_msg_nav_controller_output_send(mavlink_channel_t chan
     _mav_put_int16_t(buf, 20, nav_bearing);
     _mav_put_int16_t(buf, 22, target_bearing);
     _mav_put_uint16_t(buf, 24, wp_dist);
+    _mav_put_uint8_t(buf, 26, setpoint_flags);
+    _mav_put_uint8_t(buf, 27, speed_type);
+    _mav_put_uint16_t(buf, 28, nav_heading);
+    _mav_put_float(buf, 30, nav_alt);
+    _mav_put_float(buf, 34, nav_speed);
+    _mav_put_uint16_t(buf, 38, nav_course);
+    _mav_put_float(buf, 40, speed_error);
 
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT, buf, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC);
 #else
@@ -291,6 +389,13 @@ static inline void mavlink_msg_nav_controller_output_send(mavlink_channel_t chan
     packet.nav_bearing = nav_bearing;
     packet.target_bearing = target_bearing;
     packet.wp_dist = wp_dist;
+    packet.setpoint_flags = setpoint_flags;
+    packet.speed_type = speed_type;
+    packet.nav_heading = nav_heading;
+    packet.nav_alt = nav_alt;
+    packet.nav_speed = nav_speed;
+    packet.nav_course = nav_course;
+    packet.speed_error = speed_error;
 
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT, (const char *)&packet, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC);
 #endif
@@ -304,7 +409,7 @@ static inline void mavlink_msg_nav_controller_output_send(mavlink_channel_t chan
 static inline void mavlink_msg_nav_controller_output_send_struct(mavlink_channel_t chan, const mavlink_nav_controller_output_t* nav_controller_output)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
-    mavlink_msg_nav_controller_output_send(chan, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error);
+    mavlink_msg_nav_controller_output_send(chan, nav_controller_output->nav_roll, nav_controller_output->nav_pitch, nav_controller_output->nav_bearing, nav_controller_output->target_bearing, nav_controller_output->wp_dist, nav_controller_output->alt_error, nav_controller_output->aspd_error, nav_controller_output->xtrack_error, nav_controller_output->setpoint_flags, nav_controller_output->speed_type, nav_controller_output->nav_heading, nav_controller_output->nav_alt, nav_controller_output->nav_speed, nav_controller_output->nav_course, nav_controller_output->speed_error);
 #else
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT, (const char *)nav_controller_output, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC);
 #endif
@@ -318,7 +423,7 @@ static inline void mavlink_msg_nav_controller_output_send_struct(mavlink_channel
   is usually the receive buffer for the channel, and allows a reply to an
   incoming message with minimum stack space usage.
  */
-static inline void mavlink_msg_nav_controller_output_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error)
+static inline void mavlink_msg_nav_controller_output_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  float nav_roll, float nav_pitch, int16_t nav_bearing, int16_t target_bearing, uint16_t wp_dist, float alt_error, float aspd_error, float xtrack_error, uint8_t setpoint_flags, uint8_t speed_type, uint16_t nav_heading, float nav_alt, float nav_speed, uint16_t nav_course, float speed_error)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char *buf = (char *)msgbuf;
@@ -330,6 +435,13 @@ static inline void mavlink_msg_nav_controller_output_send_buf(mavlink_message_t 
     _mav_put_int16_t(buf, 20, nav_bearing);
     _mav_put_int16_t(buf, 22, target_bearing);
     _mav_put_uint16_t(buf, 24, wp_dist);
+    _mav_put_uint8_t(buf, 26, setpoint_flags);
+    _mav_put_uint8_t(buf, 27, speed_type);
+    _mav_put_uint16_t(buf, 28, nav_heading);
+    _mav_put_float(buf, 30, nav_alt);
+    _mav_put_float(buf, 34, nav_speed);
+    _mav_put_uint16_t(buf, 38, nav_course);
+    _mav_put_float(buf, 40, speed_error);
 
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT, buf, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC);
 #else
@@ -342,6 +454,13 @@ static inline void mavlink_msg_nav_controller_output_send_buf(mavlink_message_t 
     packet->nav_bearing = nav_bearing;
     packet->target_bearing = target_bearing;
     packet->wp_dist = wp_dist;
+    packet->setpoint_flags = setpoint_flags;
+    packet->speed_type = speed_type;
+    packet->nav_heading = nav_heading;
+    packet->nav_alt = nav_alt;
+    packet->nav_speed = nav_speed;
+    packet->nav_course = nav_course;
+    packet->speed_error = speed_error;
 
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT, (const char *)packet, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_MIN_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN, MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_CRC);
 #endif
@@ -376,7 +495,7 @@ static inline float mavlink_msg_nav_controller_output_get_nav_pitch(const mavlin
 /**
  * @brief Get field nav_bearing from nav_controller_output message
  *
- * @return [deg] Current desired heading
+ * @return [deg] Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
  */
 static inline int16_t mavlink_msg_nav_controller_output_get_nav_bearing(const mavlink_message_t* msg)
 {
@@ -406,7 +525,7 @@ static inline uint16_t mavlink_msg_nav_controller_output_get_wp_dist(const mavli
 /**
  * @brief Get field alt_error from nav_controller_output message
  *
- * @return [m] Current altitude error
+ * @return [m] Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
  */
 static inline float mavlink_msg_nav_controller_output_get_alt_error(const mavlink_message_t* msg)
 {
@@ -416,7 +535,7 @@ static inline float mavlink_msg_nav_controller_output_get_alt_error(const mavlin
 /**
  * @brief Get field aspd_error from nav_controller_output message
  *
- * @return [m/s] Current airspeed error
+ * @return  Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
  */
 static inline float mavlink_msg_nav_controller_output_get_aspd_error(const mavlink_message_t* msg)
 {
@@ -431,6 +550,76 @@ static inline float mavlink_msg_nav_controller_output_get_aspd_error(const mavli
 static inline float mavlink_msg_nav_controller_output_get_xtrack_error(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_float(msg,  16);
+}
+
+/**
+ * @brief Get field setpoint_flags from nav_controller_output message
+ *
+ * @return  Flags indicating which fields contain valid data and are being controlled in the indicated way.
+ */
+static inline uint8_t mavlink_msg_nav_controller_output_get_setpoint_flags(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_uint8_t(msg,  26);
+}
+
+/**
+ * @brief Get field speed_type from nav_controller_output message
+ *
+ * @return  Type of speed in nav_speed.
+ */
+static inline uint8_t mavlink_msg_nav_controller_output_get_speed_type(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_uint8_t(msg,  27);
+}
+
+/**
+ * @brief Get field nav_heading from nav_controller_output message
+ *
+ * @return [cdeg] Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ */
+static inline uint16_t mavlink_msg_nav_controller_output_get_nav_heading(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_uint16_t(msg,  28);
+}
+
+/**
+ * @brief Get field nav_alt from nav_controller_output message
+ *
+ * @return [m] Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ */
+static inline float mavlink_msg_nav_controller_output_get_nav_alt(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_float(msg,  30);
+}
+
+/**
+ * @brief Get field nav_speed from nav_controller_output message
+ *
+ * @return [m/s] Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ */
+static inline float mavlink_msg_nav_controller_output_get_nav_speed(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_float(msg,  34);
+}
+
+/**
+ * @brief Get field nav_course from nav_controller_output message
+ *
+ * @return [cdeg] Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+ */
+static inline uint16_t mavlink_msg_nav_controller_output_get_nav_course(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_uint16_t(msg,  38);
+}
+
+/**
+ * @brief Get field speed_error from nav_controller_output message
+ *
+ * @return [m/s] Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
+ */
+static inline float mavlink_msg_nav_controller_output_get_speed_error(const mavlink_message_t* msg)
+{
+    return _MAV_RETURN_float(msg,  40);
 }
 
 /**
@@ -450,6 +639,13 @@ static inline void mavlink_msg_nav_controller_output_decode(const mavlink_messag
     nav_controller_output->nav_bearing = mavlink_msg_nav_controller_output_get_nav_bearing(msg);
     nav_controller_output->target_bearing = mavlink_msg_nav_controller_output_get_target_bearing(msg);
     nav_controller_output->wp_dist = mavlink_msg_nav_controller_output_get_wp_dist(msg);
+    nav_controller_output->setpoint_flags = mavlink_msg_nav_controller_output_get_setpoint_flags(msg);
+    nav_controller_output->speed_type = mavlink_msg_nav_controller_output_get_speed_type(msg);
+    nav_controller_output->nav_heading = mavlink_msg_nav_controller_output_get_nav_heading(msg);
+    nav_controller_output->nav_alt = mavlink_msg_nav_controller_output_get_nav_alt(msg);
+    nav_controller_output->nav_speed = mavlink_msg_nav_controller_output_get_nav_speed(msg);
+    nav_controller_output->nav_course = mavlink_msg_nav_controller_output_get_nav_course(msg);
+    nav_controller_output->speed_error = mavlink_msg_nav_controller_output_get_speed_error(msg);
 
 #else
     uint8_t len = msg->len < MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN ? msg->len : MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT_LEN;

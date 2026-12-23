@@ -2698,7 +2698,7 @@ static void mavlink_test_nav_controller_output(uint8_t system_id, uint8_t compon
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_nav_controller_output_t packet_in = {
-        17.0,45.0,73.0,101.0,129.0,18275,18379,18483
+        17.0,45.0,73.0,101.0,129.0,18275,18379,18483,211,22,18691,227.0,255.0,19211,297.0
     };
     mavlink_nav_controller_output_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
@@ -2710,6 +2710,13 @@ static void mavlink_test_nav_controller_output(uint8_t system_id, uint8_t compon
         packet1.nav_bearing = packet_in.nav_bearing;
         packet1.target_bearing = packet_in.target_bearing;
         packet1.wp_dist = packet_in.wp_dist;
+        packet1.setpoint_flags = packet_in.setpoint_flags;
+        packet1.speed_type = packet_in.speed_type;
+        packet1.nav_heading = packet_in.nav_heading;
+        packet1.nav_alt = packet_in.nav_alt;
+        packet1.nav_speed = packet_in.nav_speed;
+        packet1.nav_course = packet_in.nav_course;
+        packet1.speed_error = packet_in.speed_error;
         
         
 #ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
@@ -2724,12 +2731,12 @@ static void mavlink_test_nav_controller_output(uint8_t system_id, uint8_t compon
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_nav_controller_output_pack(system_id, component_id, &msg , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error );
+    mavlink_msg_nav_controller_output_pack(system_id, component_id, &msg , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error , packet1.setpoint_flags , packet1.speed_type , packet1.nav_heading , packet1.nav_alt , packet1.nav_speed , packet1.nav_course , packet1.speed_error );
     mavlink_msg_nav_controller_output_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_nav_controller_output_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error );
+    mavlink_msg_nav_controller_output_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error , packet1.setpoint_flags , packet1.speed_type , packet1.nav_heading , packet1.nav_alt , packet1.nav_speed , packet1.nav_course , packet1.speed_error );
     mavlink_msg_nav_controller_output_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -2742,7 +2749,7 @@ static void mavlink_test_nav_controller_output(uint8_t system_id, uint8_t compon
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_nav_controller_output_send(MAVLINK_COMM_1 , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error );
+    mavlink_msg_nav_controller_output_send(MAVLINK_COMM_1 , packet1.nav_roll , packet1.nav_pitch , packet1.nav_bearing , packet1.target_bearing , packet1.wp_dist , packet1.alt_error , packet1.aspd_error , packet1.xtrack_error , packet1.setpoint_flags , packet1.speed_type , packet1.nav_heading , packet1.nav_alt , packet1.nav_speed , packet1.nav_course , packet1.speed_error );
     mavlink_msg_nav_controller_output_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
