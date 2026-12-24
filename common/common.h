@@ -1606,7 +1606,7 @@ typedef enum NAV_CONTROLLER_SETPOINT_FLAGS
    NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID MAVLINK_ENUM_WIP=4, /* The altitude setpoint in nav_alt is valid and controlled. | */
    NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID MAVLINK_ENUM_WIP=8, /* The speed setpoint in nav_speed is valid and controlled. | */
    NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN MAVLINK_ENUM_WIP=16, /* nav_alt is altitude above terrain, not MSL. Only meaningful if NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID is also set. | */
-   NAV_CONTROLLER_SETPOINT_FLAGS_REPORTED_BIT1_5 MAVLINK_ENUM_WIP=32, /* The sender populates setpoint_flags. Must always be set by senders that support setpoint_flags, even if no setpoint is being tracked. If no flags are set, the sender may not support setpoint_flags, or the extension fields may have been removed (e.g. by a MAVLink 1 link). | */
+   NAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED MAVLINK_ENUM_WIP=32, /* Flags 1 to 4 of setpoint_flags are populated by the sender for valid/controlled fields. Must always be set by senders that support setpoint_flags, even if no setpoint is being tracked. If no flags are set, the sender may not support setpoint_flags, or the extension fields may have been removed (e.g. by a MAVLink 1 link). | */
    NAV_CONTROLLER_SETPOINT_FLAGS_ENUM_END=33, /*  | */
 } NAV_CONTROLLER_SETPOINT_FLAGS MAVLINK_ENUM_WIP;
 #endif
