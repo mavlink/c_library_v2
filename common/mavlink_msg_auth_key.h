@@ -46,6 +46,7 @@ typedef struct __mavlink_auth_key_t {
  * @param key  key
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
                                const char *key)
 {
@@ -75,6 +76,7 @@ static inline uint16_t mavlink_msg_auth_key_pack(uint32_t system_id, uint8_t com
  * @param key  key
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_pack_status(uint32_t system_id, uint8_t component_id, mavlink_status_t *_status, mavlink_message_t* msg,
                                const char *key)
 {
@@ -107,6 +109,7 @@ static inline uint16_t mavlink_msg_auth_key_pack_status(uint32_t system_id, uint
  * @param key  key
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
                                    const char *key)
@@ -135,9 +138,12 @@ static inline uint16_t mavlink_msg_auth_key_pack_chan(uint32_t system_id, uint8_
  * @param msg The MAVLink message to compress the data into
  * @param auth_key C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_auth_key_t* auth_key)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_auth_key_pack(system_id, component_id, msg, auth_key->key);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -149,9 +155,12 @@ static inline uint16_t mavlink_msg_auth_key_encode(uint32_t system_id, uint8_t c
  * @param msg The MAVLink message to compress the data into
  * @param auth_key C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_auth_key_t* auth_key)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_auth_key_pack_chan(system_id, component_id, chan, msg, auth_key->key);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -163,9 +172,12 @@ static inline uint16_t mavlink_msg_auth_key_encode_chan(uint32_t system_id, uint
  * @param msg The MAVLink message to compress the data into
  * @param auth_key C-struct to read the message contents from
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_encode_status(uint32_t system_id, uint8_t component_id, mavlink_status_t* _status, mavlink_message_t* msg, const mavlink_auth_key_t* auth_key)
 {
+    MAVLINK_DEPRECATED_CALL_BEGIN
     return mavlink_msg_auth_key_pack_status(system_id, component_id, _status, msg,  auth_key->key);
+    MAVLINK_DEPRECATED_CALL_END
 }
 
 /**
@@ -176,6 +188,7 @@ static inline uint16_t mavlink_msg_auth_key_encode_status(uint32_t system_id, ui
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_auth_key_send(mavlink_channel_t chan, const char *key)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -196,10 +209,13 @@ static inline void mavlink_msg_auth_key_send(mavlink_channel_t chan, const char 
  * @param chan MAVLink channel to send the message
  * @param struct The MAVLink struct to serialize
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_auth_key_send_struct(mavlink_channel_t chan, const mavlink_auth_key_t* auth_key)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
+    MAVLINK_DEPRECATED_CALL_BEGIN
     mavlink_msg_auth_key_send(chan, auth_key->key);
+    MAVLINK_DEPRECATED_CALL_END
 #else
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_AUTH_KEY, (const char *)auth_key, MAVLINK_MSG_ID_AUTH_KEY_MIN_LEN, MAVLINK_MSG_ID_AUTH_KEY_LEN, MAVLINK_MSG_ID_AUTH_KEY_CRC);
 #endif
@@ -213,6 +229,7 @@ static inline void mavlink_msg_auth_key_send_struct(mavlink_channel_t chan, cons
   is usually the receive buffer for the channel, and allows a reply to an
   incoming message with minimum stack space usage.
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_auth_key_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  const char *key)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -239,6 +256,7 @@ static inline void mavlink_msg_auth_key_send_buf(mavlink_message_t *msgbuf, mavl
  *
  * @return  key
  */
+MAVLINK_DEPRECATED
 static inline uint16_t mavlink_msg_auth_key_get_key(const mavlink_message_t* msg, char *key)
 {
     return _MAV_RETURN_char_array(msg, key, 32,  0);
@@ -250,10 +268,13 @@ static inline uint16_t mavlink_msg_auth_key_get_key(const mavlink_message_t* msg
  * @param msg The message to decode
  * @param auth_key C-struct to decode the message contents into
  */
+MAVLINK_DEPRECATED
 static inline void mavlink_msg_auth_key_decode(const mavlink_message_t* msg, mavlink_auth_key_t* auth_key)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
+    MAVLINK_DEPRECATED_CALL_BEGIN
     mavlink_msg_auth_key_get_key(msg, auth_key->key);
+    MAVLINK_DEPRECATED_CALL_END
 
 #else
     uint8_t len = msg->len < MAVLINK_MSG_ID_AUTH_KEY_LEN ? msg->len : MAVLINK_MSG_ID_AUTH_KEY_LEN;
